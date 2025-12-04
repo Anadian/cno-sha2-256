@@ -52,11 +52,11 @@ function annotateFilehandle( filehandle ){
 	return filehandle;
 }
 function stringifyFilehandle( filehandle ){
-	return `filehandle#${filehandle.uid} fd=${filehandle.fd} createdTime=${filehandle.createdTime}`;
+	return `<filehandle#${filehandle.uid} fd=${filehandle.fd} createdTime=${filehandle.createdTime} />`;
 }
-function prepStream( read_stream ){
+function prepStream( read_stream, file_handle = null ){
 	read_stream.uid = NanoID.nanoid();
-	console.log( 'Prepping stream: %s', read_stream.uid );
+	console.log( 'Prepping stream: %s from %s', read_stream.uid, stringifyFilehandle(file_handle) );
 	read_stream.hasher = CryptoNS.createHash( 'sha256' );
 	read_stream.on( 'open', function(){
 		console.log( 'stream#%s %s: open %d', read_stream.uid, getNow(), arguments.length );
@@ -65,7 +65,7 @@ function prepStream( read_stream ){
 		console.log( 'stream#%s %s: ready %d', read_stream.uid, getNow(), arguments.length );
 	} );
 	read_stream.on( 'data', function( data_buffer ){
-		console.log( 'stream#%s %s: data %d %s', read_stream.uid, getNow(), arguments.length, data_buffer.toString('utf8') );
+		console.log( 'stream#%s %s: data %d %d', read_stream.uid, getNow(), arguments.length, data_buffer.length );
 		read_stream.hasher.update( data_buffer );
 	} );
 	read_stream.on( 'close', function(){
@@ -88,7 +88,7 @@ FSNS.open( 'test/big-lorem.txt' ).then(
 			console.log( "filehandle#%s closed at %s", filehandle.uid, getNow() );
 		} );
 		var read_stream = filehandle.createReadStream( { autoClose: false, start: 0 } );
-		prepStream( read_stream )
+		prepStream( read_stream, filehandle )
 		read_stream.on( 'end', () => {
 			console.log( "Closing %s at %s", stringifyFilehandle( filehandle ), getNow() );
 			return filehandle.close();
@@ -103,13 +103,14 @@ filehandle.on( 'close', () => {
 	console.log( "filehandle#%d closed at %s", filehandle.uid, getNow() );
 } );
 var stream1 = filehandle.createReadStream( { autoClose: false, start: 0 } );
-prepStream( stream1 );
+prepStream( stream1, filehandle );
 //`await filehandle.close();
 var timeout = setTimeout( () => {
 	console.log( 'timeout called @ %s', getNow() );
 	var stream2 = filehandle.createReadStream( { autoClose: false, start: 0 } );
-	prepStream( stream2 );
+	prepStream( stream2, filehandle );
 }, 10000 );
+//filehandle.close();
 
 // stream-test.js EOF
 

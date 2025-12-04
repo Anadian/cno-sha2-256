@@ -439,166 +439,170 @@ function getSHA256FromString( string ){
 } // getSHA256FromString
 
 
-/**
-### getSHA256FromStream
-> Directly, asynchronously, gets a SHA2-256 hash digest as a Node Buffer from a Node stream.
-
-#### Parametres
-| name | type | description |
-| --- | --- | --- |
-| stream | stream.Readable | The Readable Stream to whose data is to be hashed.  |
-
-#### Returns
-| type | description |
-| --- | --- |
-| Promise | A promise which resolves to the SHA2-256 hash digest as a Node buffer. |
-
-#### History
-| version | change |
-| --- | --- |
-| 0.0.1 | WIP |
-*/
-function getSHA256FromStream( stream ){
-	const FUNCTION_NAME = 'getSHA256FromStream';
-	// Variables
-	var _return = null;
-	//var return_error = null;
-	//this?.logger?.log({file: FILENAME, function: FUNCTION_NAME, level: 'debug', message: `received: ${arguments_array}`});
-	// Parametre checks
-	// Function
-	_return = new Promise( ( resolveFunction, rejectFunction ) => {
-		var timeout = setTimeout( rejectFunction, 60000 );
-		var hasher = CryptoNS.createHash('sha256');
-		stream.on( 'data', ( data_buffer ) => {
-			console.error('onData');
-			hasher.update( data_buffer );
-		} );
-		stream.on( 'end', () => {
-			console.error('onEnd');
-			clearTimeout( timeout );
-			resolveFunction( hasher.digest() );
-		} );
-
-	} );
-	// Return
-	this?.logger?.log({file: FILENAME, function: FUNCTION_NAME, level: 'debug', message: `returned: ${_return}`});
-	return _return;
-} // getSHA256FromStream
-/**
-### getSHA256FromFilehandle
-> Gets a SHA2-256 hash digest for a given filehandle.
-
-#### Parametres
-| name | type | description |
-| --- | --- | --- |
-| filehandle | object | The filehandle.  |
-
-#### Returns
-| type | description |
-| --- | --- |
-| Promise | A promise which resolves to a Node buffer of the hash digest. |
-
-#### History
-| version | change |
-| --- | --- |
-| 0.0.1 | WIP |
-*/
-function getSHA256FromFilehandle( filehandle ){
-	const FUNCTION_NAME = 'getSHA256FromFilehandle';
-	// Variables
-	//var arguments_array = Array.from(arguments);
-	var _return = null;
-	//var return_error = null;
-	//`console.log( 'file: %s function: %s level: %s message: received: %o', FILENAME, FUNCTION_NAME, 'debug', filehandle );
-	// Parametre checks
-	/*if( typeof(filehandle) !== 'object' ){
-		return_error = new TypeError('Param "filehandle" is not of type object.');
-		return_error.code = 'ERR_INVALID_ARG_TYPE';
-		throw return_error;
-	}*/
-
-	// Function
-	/* var read_stream = filehandle.createReadStream( { autoClose: false, /*emitClose: false,/ start: 0 } );
-	filehandle.on( 'close', () => {
-		console.error( 'filehandle on close.' );
-		read_stream.destroy( null, () => { // closes filehandle
-			console.log( 'In stream.destroy callback.' );
-		} );
-	} );
-	read_stream.on( 'close', () => {
-		console.error( 'stream on close.' );
-	} );*/
-	var index = addReadStreamToFilehandle( { filehandle: filehandle } );
-	_return = getSHA256FromStream( filehandle.managedReadStreams[index] ).then(
-		( sha256_buffer ) => {
-			console.log( 'Before destroying read stream: filehandle: %o', filehandle );
-			/* read_stream.destroy( null, () => { // closes filehandle
-				console.log( 'In stream.destroy callback.' );
-			} ); */
-			console.log( 'After destroying read stream: filehandle: %o', filehandle );
-			return sha256_buffer;
-		}
-	);
-	// Return
-	this?.logger?.log({file: FILENAME, function: FUNCTION_NAME, level: 'debug', message: `returned: ${_return}`});
-	return _return;
-} // getSHA256FromFilehandle
-/**
-### getSHA256FromFilePath
-> Returns a SHA2-256 hash digest for the file at the given path.
-
-#### Parametres
-| name | type | description |
-| --- | --- | --- |
-| path | string | The path of the file to hash.  |
-
-#### Returns
-| type | description |
-| --- | --- |
-| Promise | A promise which resolves to the hash digest as a Node Buffer. |
-
-#### Throws
-| code | type | condition |
-| --- | --- | --- |
-| 'ERR_INVALID_ARG_TYPE' | TypeError | Thrown if a given argument isn't of the correct type. |
-
-#### History
-| version | change |
-| --- | --- |
-| 0.0.1 | WIP |
-*/
-function getSHA256FromFilePath( path ){
-	const FUNCTION_NAME = 'getSHA256FromFilePath';
-	// Variables
-	//var arguments_array = Array.from(arguments);
-	var _return = null
-	var return_error = null;
-	this?.logger?.log({file: FILENAME, function: FUNCTION_NAME, level: 'debug', message: `received: ${arguments_array}`});
-	// Parametre checks
-	if( typeof(path) !== 'string' ){
-		return_error = new TypeError('Param "path" is not of type string.');
-		return_error.code = 'ERR_INVALID_ARG_TYPE';
-		throw return_error;
-	}
-
-	// Function
-	_return = FSNS.open( path ).then(
-		( filehandle ) => {
-			_return = getSHA256FromFilehandle( filehandle ).then(
-				( hash_buffer ) => {
-					filehandle.close();
-					return hash_buffer;
-				},
-				null
-			);
-			return _return;
-		},
-		null
-	);
-	// Return
-	this?.logger?.log({file: FILENAME, function: FUNCTION_NAME, level: 'debug', message: `returned: ${_return}`});
-	return _return;
-} // getSHA256FromFilePath
+//function promiseExecutor( resolveFunction, rejectFunction ){
+//	console.log( 'this: %o resolveFunction: %o rejectFunction: %o', this, resolveFunction, rejectFunction );
+//	var fail_func = function( reason_string ){
+//		rejectFunction( reason_string );
+//	};
+//	var timeout = setTimeout( fail_func.bind( null, 'Stream timed out.' ), 10000 );
+//	var hasher = CryptoNS.createHash('sha256');
+//	this.on( 'data', ( data_buffer ) => {
+//		console.error('onData: %d', data_buffer.length);
+//		hasher.update( data_buffer );
+//	} );
+//	this.on( 'end', () => {
+//		console.error('onEnd');
+//		clearTimeout( timeout );
+//		resolveFunction( hasher.digest() );
+//	} );
+//}
+///**
+//### getSHA256FromStream
+//> Directly, asynchronously, gets a SHA2-256 hash digest as a Node Buffer from a Node stream.
+//
+//#### Parametres
+//| name | type | description |
+//| --- | --- | --- |
+//| stream | stream.Readable | The Readable Stream to whose data is to be hashed.  |
+//
+//#### Returns
+//| type | description |
+//| --- | --- |
+//| Promise | A promise which resolves to the SHA2-256 hash digest as a Node buffer. |
+//
+//#### History
+//| version | change |
+//| --- | --- |
+//| 0.0.1 | WIP |
+//*/
+//function getSHA256FromStream( stream ){
+//	const FUNCTION_NAME = 'getSHA256FromStream';
+//	// Variables
+//	var _return = null;
+//	//var return_error = null;
+//	//this?.logger?.log({file: FILENAME, function: FUNCTION_NAME, level: 'debug', message: `received: ${arguments_array}`});
+//	// Parametre checks
+//	// Function
+//	_return = new Promise( promiseExecutor.bind( stream ) );
+//	// Return
+//	this?.logger?.log({file: FILENAME, function: FUNCTION_NAME, level: 'debug', message: `returned: ${_return}`});
+//	return _return;
+//} // getSHA256FromStream
+///**
+//### getSHA256FromFilehandle
+//> Gets a SHA2-256 hash digest for a given filehandle.
+//
+//#### Parametres
+//| name | type | description |
+//| --- | --- | --- |
+//| filehandle | object | The filehandle.  |
+//
+//#### Returns
+//| type | description |
+//| --- | --- |
+//| Promise | A promise which resolves to a Node buffer of the hash digest. |
+//
+//#### History
+//| version | change |
+//| --- | --- |
+//| 0.0.1 | WIP |
+//*/
+//function getSHA256FromFilehandle( filehandle ){
+//	const FUNCTION_NAME = 'getSHA256FromFilehandle';
+//	// Variables
+//	//var arguments_array = Array.from(arguments);
+//	var _return = null;
+//	//var return_error = null;
+//	//`console.log( 'file: %s function: %s level: %s message: received: %o', FILENAME, FUNCTION_NAME, 'debug', filehandle );
+//	// Parametre checks
+//	/*if( typeof(filehandle) !== 'object' ){
+//		return_error = new TypeError('Param "filehandle" is not of type object.');
+//		return_error.code = 'ERR_INVALID_ARG_TYPE';
+//		throw return_error;
+//	}*/
+//
+//	// Function
+//	/* var read_stream = filehandle.createReadStream( { autoClose: false, /*emitClose: false,/ start: 0 } );
+//	filehandle.on( 'close', () => {
+//		console.error( 'filehandle on close.' );
+//		read_stream.destroy( null, () => { // closes filehandle
+//			console.log( 'In stream.destroy callback.' );
+//		} );
+//	} );
+//	read_stream.on( 'close', () => {
+//		console.error( 'stream on close.' );
+//	} );*/
+//	var index = addReadStreamToFilehandle( { filehandle: filehandle } );
+//	_return = getSHA256FromStream( filehandle.managedReadStreams[index] ).then(
+//		( sha256_buffer ) => {
+//			console.log( 'Before destroying read stream: filehandle: %o', filehandle );
+//			/* read_stream.destroy( null, () => { // closes filehandle
+//				console.log( 'In stream.destroy callback.' );
+//			} ); */
+//			console.log( 'After destroying read stream: filehandle: %o', filehandle );
+//			return sha256_buffer;
+//		}
+//	);
+//	// Return
+//	this?.logger?.log({file: FILENAME, function: FUNCTION_NAME, level: 'debug', message: `returned: ${_return}`});
+//	return _return;
+//} // getSHA256FromFilehandle
+///**
+//### getSHA256FromFilePath
+//> Returns a SHA2-256 hash digest for the file at the given path.
+//
+//#### Parametres
+//| name | type | description |
+//| --- | --- | --- |
+//| path | string | The path of the file to hash.  |
+//
+//#### Returns
+//| type | description |
+//| --- | --- |
+//| Promise | A promise which resolves to the hash digest as a Node Buffer. |
+//
+//#### Throws
+//| code | type | condition |
+//| --- | --- | --- |
+//| 'ERR_INVALID_ARG_TYPE' | TypeError | Thrown if a given argument isn't of the correct type. |
+//
+//#### History
+//| version | change |
+//| --- | --- |
+//| 0.0.1 | WIP |
+//*/
+//function getSHA256FromFilePath( path ){
+//	const FUNCTION_NAME = 'getSHA256FromFilePath';
+//	// Variables
+//	//var arguments_array = Array.from(arguments);
+//	var _return = null
+//	var return_error = null;
+//	this?.logger?.log({file: FILENAME, function: FUNCTION_NAME, level: 'debug', message: `received: ${arguments_array}`});
+//	// Parametre checks
+//	if( typeof(path) !== 'string' ){
+//		return_error = new TypeError('Param "path" is not of type string.');
+//		return_error.code = 'ERR_INVALID_ARG_TYPE';
+//		throw return_error;
+//	}
+//
+//	// Function
+//	_return = FSNS.open( path ).then(
+//		( filehandle ) => {
+//			_return = getSHA256FromFilehandle( filehandle ).then(
+//				( hash_buffer ) => {
+//					filehandle.close();
+//					return hash_buffer;
+//				},
+//				null
+//			);
+//			return _return;
+//		},
+//		null
+//	);
+//	// Return
+//	this?.logger?.log({file: FILENAME, function: FUNCTION_NAME, level: 'debug', message: `returned: ${_return}`});
+//	return _return;
+//} // getSHA256FromFilePath
 
 /**
 ### getSHA256FromOptions
@@ -687,28 +691,28 @@ function getSHA256FromOptions( input_options = null ){
 				return_error.code = 'ERR_INVALID_ARG_TYPE';
 				throw return_error;
 			}
-		} else if( options.stream ){
-			console.log('stream');
-			_return = getSHA256FromStream( options.stream );
-		} else if( options.filehandle ){
-			/*const condition = ( options.filehandle instanceof FSNS.FileHandle );
-			console.log( 'condition: %d', condition );
-			if( options.filehandle instanceof FSNS.FileHandle ){*/
-			_return = getSHA256FromFilehandle( options.filehandle );
-			/*} else{
-				return_error = new TypeError('"options.filehandle" is not a FileHandle.');
-				return_error.code = 'ERR_INVALID_ARG_TYPE';
-				throw return_error;
-			}*/
-		} else if( options.path ){
-			console.log( 'path: %s', options.path );
-			if( typeof(options.path) === 'string' ){
-				_return = getSHA256FromFilePath( options.path );
-			} else{
-				return_error = new TypeError('"options.path" is not a path.');
-				return_error.code = 'ERR_INVALID_ARG_TYPE';
-				throw return_error;
-			}
+//		} else if( options.stream ){
+//			console.log('stream');
+//			_return = getSHA256FromStream( options.stream );
+//		} else if( options.filehandle ){
+//			/*const condition = ( options.filehandle instanceof FSNS.FileHandle );
+//			console.log( 'condition: %d', condition );
+//			if( options.filehandle instanceof FSNS.FileHandle ){*/
+//			_return = getSHA256FromFilehandle( options.filehandle );
+//			/*} else{
+//				return_error = new TypeError('"options.filehandle" is not a FileHandle.');
+//				return_error.code = 'ERR_INVALID_ARG_TYPE';
+//				throw return_error;
+//			}*/
+//		} else if( options.path ){
+//			console.log( 'path: %s', options.path );
+//			if( typeof(options.path) === 'string' ){
+//				_return = getSHA256FromFilePath( options.path );
+//			} else{
+//				return_error = new TypeError('"options.path" is not a path.');
+//				return_error.code = 'ERR_INVALID_ARG_TYPE';
+//				throw return_error;
+//			}
 		} else{
 			console.log('no input');
 			return_error = new Error('No input option specified.');
@@ -735,12 +739,12 @@ const NAMESPACE = {
 	removeSHA256PrefixFromBuffer: removeSHA256PrefixFromBuffer,
 	getSHA256FromBufferSync: getSHA256FromBufferSync,
 	getSHA256FromBuffer: getSHA256FromBuffer,
-	getSHA256FromStream: getSHA256FromStream,
-	getSHA256FromFilehandle: getSHA256FromFilehandle,
-	getSHA256FromFilePath: getSHA256FromFilePath,
+//	getSHA256FromStream: getSHA256FromStream,
+//	getSHA256FromFilehandle: getSHA256FromFilehandle,
+//	getSHA256FromFilePath: getSHA256FromFilePath,
 	getSHA256FromOptions: getSHA256FromOptions
 };
-export { NAMESPACE as default, getSHA256FromBufferSync, addSHA256PrefixToBuffer, removeSHA256PrefixFromBuffer, getSHA256FromBuffer, getSHA256FromStream, getSHA256FromFilehandle, getSHA256FromFilePath, getSHA256FromOptions };
+export { NAMESPACE as default, getSHA256FromBufferSync, addSHA256PrefixToBuffer, removeSHA256PrefixFromBuffer, getSHA256FromBuffer, /*getSHA256FromStream, getSHA256FromFilehandle, getSHA256FromFilePath, */getSHA256FromOptions };
 
 // lib.js EOF
 

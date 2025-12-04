@@ -32,7 +32,7 @@ Documentation License: [![Creative Commons License](https://i.creativecommons.or
 	//## Internal
 	import DefaultExport from './lib.js';
 	import * as NamespaceExport from './lib.js';
-	import { getSHA256FromBufferSync, addSHA256PrefixToBuffer, removeSHA256PrefixFromBuffer, getSHA256FromBuffer, getSHA256FromStream, getSHA256FromFilehandle, getSHA256FromFilePath, getSHA256FromOptions } from './lib.js';
+	import { getSHA256FromBufferSync, addSHA256PrefixToBuffer, removeSHA256PrefixFromBuffer, getSHA256FromBuffer, /*getSHA256FromStream, getSHA256FromFilehandle, getSHA256FromFilePath, */getSHA256FromOptions } from './lib.js';
 	//## Standard
 	import PathNS from 'node:path';
 	import FSNS from 'node:fs/promises';
@@ -282,8 +282,8 @@ Test.test( 'getSHA256FromOptions:throws', function( t ){
 					instanceOf: TypeError,
 					code: 'ERR_INVALID_ARG_TYPE'
 				}
-			},
-			input_path_type: {
+			}
+			/*input_path_type: {
 				args: [
 					{
 						path: true
@@ -293,7 +293,7 @@ Test.test( 'getSHA256FromOptions:throws', function( t ){
 					instanceOf: TypeError,
 					code: 'ERR_INVALID_ARG_TYPE'
 				}
-			}
+			}*/
 		}
 	};
 	for( const function_key of Object.keys( test_matrix.functions ) ){
@@ -312,191 +312,190 @@ Test.test( 'getSHA256FromOptions:throws', function( t ){
 		}
 	}
 } );
-Test.test.skip( 'getSHA256FromOptions:returns', async function( t ){
-	t.diagnostic( t.name );
-	var big_lorem_filehandle = null;
-	//var big_lorem_stream = null;
-	var test_promise = FSNS.open( TEST_CASE_MATRIX.big_lorem.path ).then(
-		( filehandle ) => {
-			big_lorem_filehandle = filehandle;
-			//big_lorem_stream = filehandle.createReadStream();
-		},
-		null
-	);
-	var test_matrix = {
-		functions: {
-			defaultExport: DefaultExport.getSHA256FromOptions,
-			namespaceExport: NamespaceExport.getSHA256FromOptions,
-			namedExport: getSHA256FromOptions
-		},
-		conditions: {
-			input_options_noop: {
-				args: [
-					{
-						noop: true
-					}
-				],
-				expected: null
-			}
-		}
-	};
-	var property_bit = 0;
-	var prefix_bit = 0;
-	var source_bit = 0;
-	var args_options = {};
-	var expected = null;
-	/*const default_condition = {
-		args: [
-			{}
-		],
-		expected: null
-	};*/
-	var condition_name = '';
-	for( var i = 0; i < 0b1011; i++ ){
-		property_bit = i & 0b1; // 00 buffer 01 string //01 stream 10 filehandle 11 path
-		prefix_bit = i & 0b10; // 0 no prefix 1 prefix
-		source_bit = i & 0b1100; // 00 empty 01 pangram 10 lorem //11 big-lorem
-		args_options = {};
-		expected = null;
-		//new_condition = Object.assign( default_condition );
-		//console.log('new_condition: %o', new_condition );
-		var input_property = '';
-		if( property_bit === 1 ){
-			input_property = 'string';
-		} else{
-			input_property = 'buffer';
-		}
-		var source_property = '';
-		switch( source_bit ){
-			case 0b0000: source_property = 'empty'; break;
-			case 0b0100: source_property = 'pangram'; break;
-			case 0b1000: source_property = 'lorem'; break;
-		}
-		//console.error( '%s %s', source_property, input_property );
-		args_options[input_property] = TEST_CASE_MATRIX[source_property][input_property];
-		condition_name = input_property+'_'+source_property;
-		if( prefix_bit ){
-			condition_name += '_prefix';
-			args_options.prefix = true;
-			expected = addSHA256PrefixToBuffer( TEST_CASE_MATRIX[source_property].sha256 );
-		} else{
-			expected = TEST_CASE_MATRIX[source_property].sha256;
-		}
-		//console.error( expected );
-		test_matrix.conditions[condition_name] = { args: [ args_options ], expected: expected };
-	}
-	await test_promise;
-	for( var i = 0; i < 0b101; i++ ){
-		var property_bit = i & 0b110; // 00 stream 01 filehandle 02 path
-		var prefix_bit = i & 0b1;
-		condition_name = 'big_lorem_';
-		args_options = {};
-		expected = BIG_LOREM_SHA256;
-		switch( property_bit ){
-			case 0b000:{
-				condition_name += 'stream';
-				args_options.stream = big_lorem_filehandle.createReadStream({ autoClose: false, /*emitClose: false,*/ start: 0 });
-				big_lorem_filehandle.on( 'close', () => {
-					args_options.stream.destroy( null, () =>{
-						console.log( 'Destroying stream.' );
-					} );
-				} );
-				break;
-			}
-			case 0b010: condition_name += 'filehandle'; args_options.filehandle = big_lorem_filehandle; break;
-			case 0b100: condition_name += 'path'; args_options.path = BIG_LOREM_PATH; break;
-		}
-		/*if( property_bit === 0b000 ){
-			args_options.path = BIG_LOREM_PATH;
-		} else{
-			big_lorem_filehandle = await FSNS.open( TEST_CASE_MATRIX.big_lorem.path );
-			if( property_bit === 0b010 ){
-				args_options.filehandle = big_lorem_filehandle;
-			} else{
-				big_lorem_stream = filehandle.createReadStream();
-				if( property_bit === 0b100 ){
-					args_options.stream = big_lorem_stream;
-				}
-			}
-		}*/
-		if( prefix_bit ){
-			args_options.prefix = true;
-			condition_name += '_prefix';
-			expected = addSHA256PrefixToBuffer( BIG_LOREM_SHA256 );
-		}
-		test_matrix.conditions[condition_name] = { args: [ args_options ], expected: expected };
-	}
-	for( const function_key of Object.keys( test_matrix.functions ) ){
-		var input_function = test_matrix.functions[function_key];
-		for( const condition_key of Object.keys( test_matrix.conditions ) ){
-			console.log( "Condition#%s: %o", condition_key, test_matrix.conditions[condition_key] );
-			t.diagnostic( `${t.name}:${function_key}:${condition_key}` );
-			var condition = test_matrix.conditions[condition_key];
-			var function_return = input_function.apply( null, condition.args );
-			Test.assert.deepStrictEqual( await function_return, condition.expected );
-		}
-	}
-} );
-Test.test.skip( 'getSHA256FromStream:throws', function( t ){
-	t.diagnostic( t.name );
-	const test_matrix = {
-		functions: {
-			defaultExport: DefaultExport.getSHA256FromStream,
-			namespaceExport: NamespaceExport.getSHA256FromStream,
-			namedExport: getSHA256FromStream
-		},
-		conditions: {
-			input_options_type: {
-				args: [
-					true
-				],
-				expected: {
-					instanceOf: TypeError,
-					code: 'ERR_INVALID_ARG_TYPE'
-				}
-			}
-		}
-	};
-	for( const function_key of Object.keys( test_matrix.functions ) ){
-		var input_function = test_matrix.functions[function_key];
-		for( const condition_key of Object.keys( test_matrix.conditions ) ){
-			t.diagnostic( `${t.name}:${function_key}:${condition_key}` );
-			var condition = test_matrix.conditions[condition_key];
-			var bound_function = input_function.bind( null, ...condition.args );
-			var validator_function = Test.errorExpected.bind( null, condition.expected );
-			Test.assert.throws( bound_function, validator_function );
-		}
-	}
-} );
-Test.test.skip( 'getSHA256FromStream:returns', function( t ){
-	t.diagnostic( t.name );
-	var test_matrix = {
-		functions: {
-			defaultExport: DefaultExport.getSHA256FromStream,
-			namespaceExport: NamespaceExport.getSHA256FromStream,
-			namedExport: getSHA256FromStream
-		},
-		conditions: {
-			input_options_noop: {
-				args: [
-					{
-						noop: true
-					}
-				],
-				expected: null
-			}
-		}
-	};
-	for( const function_key of Object.keys( test_matrix.functions ) ){
-		var input_function = test_matrix.functions[function_key];
-		for( const condition_key of Object.keys( test_matrix.conditions ) ){
-			t.diagnostic( `${t.name}:${function_key}:${condition_key}` );
-			var condition = test_matrix.conditions[condition_key];
-			var function_return = input_function.apply( null, condition.args );
-			Test.assert.deepStrictEqual( function_return, condition.expected );
-		}
-	}
-} );
+//Test.test.skip( 'getSHA256FromOptions:returns', async function( t ){
+//	t.diagnostic( t.name );
+//	var big_lorem_filehandle = null;
+//	//var big_lorem_stream = null;
+//	var test_promise = FSNS.open( TEST_CASE_MATRIX.big_lorem.path ).then(
+//		( filehandle ) => {
+//			big_lorem_filehandle = filehandle;
+//			//big_lorem_stream = filehandle.createReadStream();
+//		},
+//		null
+//	);
+//	var test_matrix = {
+//		functions: {
+//			defaultExport: DefaultExport.getSHA256FromOptions,
+//			namespaceExport: NamespaceExport.getSHA256FromOptions,
+//			namedExport: getSHA256FromOptions
+//		},
+//		conditions: {
+//			input_options_noop: {
+//				args: [
+//					{
+//						noop: true
+//					}
+//				],
+//				expected: null
+//			}
+//		}
+//	};
+//	var property_bit = 0;
+//	var prefix_bit = 0;
+//	var source_bit = 0;
+//	var args_options = {};
+//	var expected = null;
+//	/*const default_condition = {
+//		args: [
+//			{}
+//		],
+//		expected: null
+//	};*/
+//	var condition_name = '';
+//	for( var i = 0; i < 0b1011; i++ ){
+//		property_bit = i & 0b1; // 00 buffer 01 string //01 stream 10 filehandle 11 path
+//		prefix_bit = i & 0b10; // 0 no prefix 1 prefix
+//		source_bit = i & 0b1100; // 00 empty 01 pangram 10 lorem //11 big-lorem
+//		args_options = {};
+//		expected = null;
+//		//new_condition = Object.assign( default_condition );
+//		//console.log('new_condition: %o', new_condition );
+//		var input_property = '';
+//		if( property_bit === 1 ){
+//			input_property = 'string';
+//		} else{
+//			input_property = 'buffer';
+//		}
+//		var source_property = '';
+//		switch( source_bit ){
+//			case 0b0000: source_property = 'empty'; break;
+//			case 0b0100: source_property = 'pangram'; break;
+//			case 0b1000: source_property = 'lorem'; break;
+//		}
+//		//console.error( '%s %s', source_property, input_property );
+//		args_options[input_property] = TEST_CASE_MATRIX[source_property][input_property];
+//		condition_name = input_property+'_'+source_property;
+//		if( prefix_bit ){
+//			condition_name += '_prefix';
+//			args_options.prefix = true;
+//			expected = addSHA256PrefixToBuffer( TEST_CASE_MATRIX[source_property].sha256 );
+//		} else{
+//			expected = TEST_CASE_MATRIX[source_property].sha256;
+//		}
+//		//console.error( expected );
+//		test_matrix.conditions[condition_name] = { args: [ args_options ], expected: expected };
+//	}
+//	await test_promise;
+//	for( var i = 0; i < 0b101; i++ ){
+//		var property_bit = i & 0b110; // 00 stream 01 filehandle 02 path
+//		var prefix_bit = i & 0b1;
+//		condition_name = 'big_lorem_';
+//		args_options = {};
+//		expected = BIG_LOREM_SHA256;
+//		switch( property_bit ){
+//			case 0b000:{
+//				condition_name += 'stream';
+//				args_options.stream = big_lorem_filehandle.createReadStream({ autoClose: false, /*emitClose: false,*/ start: 0 });
+//				big_lorem_filehandle.on( 'close', () => {
+//					args_options.stream.destroy( null, () =>{
+//						console.log( 'Destroying stream.' );
+//					} );
+//				} );
+//				break;
+//			}
+//			case 0b010: condition_name += 'filehandle'; args_options.filehandle = big_lorem_filehandle; break;
+//			case 0b100: condition_name += 'path'; args_options.path = BIG_LOREM_PATH; break;
+//		}
+//		/*if( property_bit === 0b000 ){
+//			args_options.path = BIG_LOREM_PATH;
+//		} else{
+//			big_lorem_filehandle = await FSNS.open( TEST_CASE_MATRIX.big_lorem.path );
+//			if( property_bit === 0b010 ){
+//				args_options.filehandle = big_lorem_filehandle;
+//			} else{
+//				big_lorem_stream = filehandle.createReadStream();
+//				if( property_bit === 0b100 ){
+//					args_options.stream = big_lorem_stream;
+//				}
+//			}
+//		}*/
+//		if( prefix_bit ){
+//			args_options.prefix = true;
+//			condition_name += '_prefix';
+//			expected = addSHA256PrefixToBuffer( BIG_LOREM_SHA256 );
+//		}
+//		test_matrix.conditions[condition_name] = { args: [ args_options ], expected: expected };
+//	}
+//	for( const function_key of Object.keys( test_matrix.functions ) ){
+//		var input_function = test_matrix.functions[function_key];
+//		for( const condition_key of Object.keys( test_matrix.conditions ) ){
+//			console.log( "Condition#%s: %o", condition_key, test_matrix.conditions[condition_key] );
+//			t.diagnostic( `${t.name}:${function_key}:${condition_key}` );
+//			var condition = test_matrix.conditions[condition_key];
+//			var function_return = input_function.apply( null, condition.args );
+//			Test.assert.deepStrictEqual( await function_return, condition.expected );
+//		}
+//	}
+//} );
+//Test.test.skip( 'getSHA256FromStream:throws', function( t ){
+//	t.diagnostic( t.name );
+//	const test_matrix = {
+//		functions: {
+//			defaultExport: DefaultExport.getSHA256FromStream,
+//			namespaceExport: NamespaceExport.getSHA256FromStream,
+//			namedExport: getSHA256FromStream
+//		},
+//		conditions: {
+//			input_options_type: {
+//				args: [
+//					true
+//				],
+//				expected: {
+//					instanceOf: TypeError,
+//					code: 'ERR_INVALID_ARG_TYPE'
+//				}
+//			}
+//		}
+//	};
+//	for( const function_key of Object.keys( test_matrix.functions ) ){
+//		var input_function = test_matrix.functions[function_key];
+//		for( const condition_key of Object.keys( test_matrix.conditions ) ){
+//			t.diagnostic( `${t.name}:${function_key}:${condition_key}` );
+//			var condition = test_matrix.conditions[condition_key];
+//			var bound_function = input_function.bind( null, ...condition.args );
+//			var validator_function = Test.errorExpected.bind( null, condition.expected );
+//			Test.assert.throws( bound_function, validator_function );
+//		}
+//	}
+//} );
+//Test.test( 'getSHA256FromStream:returns', async function( t ){
+//	t.diagnostic( t.name );
+//	var filehandle =  await FSNS.open( BIG_LOREM_PATH );
+//	var test_matrix = {
+//		functions: {
+//			defaultExport: DefaultExport.getSHA256FromStream,
+//			namespaceExport: NamespaceExport.getSHA256FromStream,
+//			namedExport: getSHA256FromStream
+//		},
+//		conditions: {
+//			input_options: {
+//				args: [
+//					filehandle.createReadStream( { autoClose: false, start: 0 } )
+//				],
+//				expected: BIG_LOREM_SHA256
+//			}
+//		}
+//	};
+//	for( const function_key of Object.keys( test_matrix.functions ) ){
+//		var input_function = test_matrix.functions[function_key];
+//		for( const condition_key of Object.keys( test_matrix.conditions ) ){
+//			t.diagnostic( `${t.name}:${function_key}:${condition_key}` );
+//			var condition = test_matrix.conditions[condition_key];
+//			var function_return = await input_function.apply( null, condition.args );
+//			Test.assert.deepStrictEqual( function_return, condition.expected );
+//		}
+//	}
+//} );
 
 // lib.test.js EOF
 
