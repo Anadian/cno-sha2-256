@@ -1,6 +1,4 @@
 # cno-sha2-256
-**Deprecated**: this project has since been fully superseded and obsoleted by [cno-bedrock](https://github.com/Anadian/cno-bedrock).
-
 [![standard-readme compliant](https://img.shields.io/badge/readme%20style-standard-brightgreen.svg?style=flat-square)](https://github.com/RichardLitt/standard-readme)
 [![Semantic Versioning 2.0.0](https://img.shields.io/badge/semver-2.0.0-brightgreen?style=flat-square)](https://semver.org/spec/v2.0.0.html)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-yellow.svg?style=flat-square)](https://conventionalcommits.org)
@@ -8,6 +6,8 @@
 [![ci](https://github.com/Anadian/cno-sha2-256/actions/workflows/ci.yml/badge.svg)](https://github.com/Anadian/cno-sha2-256/actions/workflows/ci.yml)
 [![Coverage Status](https://coveralls.io/repos/github/Anadian/cno-sha2-256/badge.svg?branch=main)](https://coveralls.io/github/Anadian/cno-sha2-256?branch=main)
 [![NPM Version](https://img.shields.io/npm/v/cno-sha2-256)](https://www.npmjs.com/package/cno-sha2-256)
+
+**Deprecated**: this project has since been fully superseded and obsoleted by [cno-bedrock](https://github.com/Anadian/cno-bedrock).
 
 > Micropackage: an implementation-agnostic module for getting a SHA2-256 hash digest for a Node Buffer.
 # Table of Contents
